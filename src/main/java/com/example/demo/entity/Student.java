@@ -1,36 +1,38 @@
 package com.example.demo.entity;
 
-/**
- * 学生实体类
- * 对应第5周任务：JavaBean / 实体类创建
- */
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "student")
 public class Student {
 
-    // 学生属性
-    private String id;      // 学号
-    private String name;    // 姓名
-    private String clazz;   // 班级
-    private String major;   // 专业
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    // 无参构造（必须！）
-    public Student() {
-    }
+    private String studentNumber;
+    private String name;
+    private String className;
+    private String major;
 
-    // 全参构造
-    public Student(String id, String name, String clazz, String major) {
-        this.id = id;
-        this.name = name;
-        this.clazz = clazz;
-        this.major = major;
-    }
+    // 无参构造
+    public Student() {}
 
-    // Getter & Setter
-    public String getId() {
+    // getter & setter
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getStudentNumber() {
+        return studentNumber;
+    }
+
+    public void setStudentNumber(String studentNumber) {
+        this.studentNumber = studentNumber;
     }
 
     public String getName() {
@@ -41,12 +43,12 @@ public class Student {
         this.name = name;
     }
 
-    public String getClazz() {
-        return clazz;
+    public String getClassName() {
+        return className;
     }
 
-    public void setClazz(String clazz) {
-        this.clazz = clazz;
+    public void setClassName(String className) {
+        this.className = className;
     }
 
     public String getMajor() {
