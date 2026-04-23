@@ -1,36 +1,50 @@
 package com.example.demo.common;
 
-/**
- * 统一返回结果实体类
- */
-public class Result {
+public class Result<T> {
     private Integer code;
     private String msg;
-    private Object data;
+    private T data;
 
-    // 无参构造
-    public Result() {}
-
-    // 全参构造
-    public Result(Integer code, String msg, Object data) {
-        this.code = code;
-        this.msg = msg;
-        this.data = data;
+    // 1. 只返回数据，默认成功提示
+    public static <T> Result<T> success(T data){
+        Result<T> result = new Result<>();
+        result.setCode(200);
+        result.setMsg("操作成功");
+        result.setData(data);
+        return result;
     }
 
-    // 成功返回（带数据）
-    public static Result success(String msg, Object data) {
-        return new Result(200, msg, data);
+    // 2. 无返回数据，纯成功响应
+    public static Result<Void> success(){
+        Result<Void> result = new Result<>();
+        result.setCode(200);
+        result.setMsg("操作成功");
+        return result;
     }
 
-    // 成功返回（无数据）
-    public static Result success(String msg) {
-        return new Result(200, msg, null);
+    // 3. 自定义提示消息 + 返回数据
+    public static <T> Result<T> success(String msg, T data){
+        Result<T> result = new Result<>();
+        result.setCode(200);
+        result.setMsg(msg);
+        result.setData(data);
+        return result;
     }
 
-    // 失败返回
-    public static Result error(Integer code, String msg) {
-        return new Result(code, msg, null);
+    // 4. 自定义状态码 + 错误消息
+    public static <T> Result<T> error(Integer code, String msg){
+        Result<T> result = new Result<>();
+        result.setCode(code);
+        result.setMsg(msg);
+        return result;
+    }
+
+    // 5. 默认500错误，只传提示消息
+    public static <T> Result<T> error(String msg){
+        Result<T> result = new Result<>();
+        result.setCode(500);
+        result.setMsg(msg);
+        return result;
     }
 
     // getter & setter
@@ -50,11 +64,11 @@ public class Result {
         this.msg = msg;
     }
 
-    public Object getData() {
+    public T getData() {
         return data;
     }
 
-    public void setData(Object data) {
+    public void setData(T data) {
         this.data = data;
     }
 }
