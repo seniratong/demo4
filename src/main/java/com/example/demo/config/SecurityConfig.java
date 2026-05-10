@@ -12,23 +12,28 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // 密码加密（必须）
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 安全配置核心
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // 关闭跨域防护，否则接口访问失败
-                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())) // H2控制台必须
+                .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register").permitAll() // 放行注册
-                        .requestMatchers("/login").permitAll()    // 放行登录
-                        .requestMatchers("/h2-console/**").permitAll() // 放行H2数据库
-                        .anyRequest().authenticated() // 其他所有接口需要登录
+                        .requestMatchers("/", "/login", "/register", "/h2-console/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", true)
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login")
+                        .permitAll()
                 );
 
         return http.build();
