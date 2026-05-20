@@ -3,7 +3,9 @@ package com.example.demo.service.impl;
 import com.example.demo.entity.Attendance;
 import com.example.demo.repository.AttendanceRepository;
 import com.example.demo.service.AttendanceService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,13 +15,10 @@ import java.util.Optional;
 @Service
 public class AttendanceServiceImpl implements AttendanceService {
 
-    @Autowired
-    private AttendanceRepository attendanceRepository;
+    private final AttendanceRepository attendanceRepository;
 
-    // 标准CRUD方法
-    @Override
-    public List<Attendance> findAll() {
-        return attendanceRepository.findAll();
+    public AttendanceServiceImpl(AttendanceRepository attendanceRepository) {
+        this.attendanceRepository = attendanceRepository;
     }
 
     @Override
@@ -43,11 +42,10 @@ public class AttendanceServiceImpl implements AttendanceService {
         return attendanceRepository.findByStudentId(studentId);
     }
 
-    // 自定义打卡方法
     @Override
     public Attendance checkIn(Long studentId) {
         Attendance attendance = new Attendance();
-        attendance.setStudentId(studentId); // 直接传Long，无需转换
+        attendance.setStudentId(studentId);
         attendance.setStudentName("禹启硕");
         attendance.setStatus("已打卡");
         attendance.setAttendanceTime(LocalDateTime.now());
@@ -56,10 +54,17 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     public Attendance getRecord(Long studentId) {
-        List<Attendance> list = attendanceRepository.findByStudentId(studentId);
-        if (list.isEmpty()) {
-            return null;
-        }
-        return list.get(list.size() - 1); // 返回最新一条
+        List<Attendance> records = attendanceRepository.findByStudentId(studentId);
+        return records.isEmpty() ? null : records.get(records.size() - 1);
+    }
+
+    @Override
+    public Page<Attendance> findAll(Specification<Attendance> spec, Pageable pageable) {
+        return attendanceRepository.findAll(spec, pageable);
+    }
+
+    @Override
+    public List<Attendance> findAllAttendances() {
+        return attendanceRepository.findAll();
     }
 }

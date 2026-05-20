@@ -1,12 +1,16 @@
 package com.example.demo.repository;
 
 import com.example.demo.entity.Attendance;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface AttendanceRepository extends BaseRepository<Attendance, Long> {
-    // 方法命名规则：根据学生ID查询，参数为Long
+public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
+    Page<Attendance> findAll(Specification<Attendance> spec, Pageable pageable);
     List<Attendance> findByStudentId(Long studentId);
 }
