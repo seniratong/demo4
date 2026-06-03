@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>待审批请假</title></head>
+<body>
+... 导航栏同前 ...
+<div class="container">
+  <h2>待审批请假申请</h2>
+  <table class="table">
+    <thead><tr><th>学生ID</th><th>课程</th><th>时间</th><th>原因</th><th>操作</th></tr></thead>
+    <tbody>
+    <tr th:each="l : ${leaves}">
+      <td th:text="${l.studentId}"></td>
+      <td th:text="${l.courseId}"></td>
+      <td th:text="${#temporals.format(l.startTime, 'yyyy-MM-dd HH:mm')} + ' ~ ' + ${#temporals.format(l.endTime, 'yyyy-MM-dd HH:mm')}"></td>
+      <td th:text="${l.reason}"></td>
+      <td>
+        <form th:action="@{/leave/approve/{id}(id=${l.id})}" method="post" style="display:inline;">
+          <input type="hidden" name="approved" value="true">
+          <input type="text" name="remark" placeholder="审批意见">
+          <button type="submit" class="btn btn-success btn-sm">批准</button>
+        </form>
+        <form th:action="@{/leave/approve/{id}(id=${l.id})}" method="post" style="display:inline;">
+          <input type="hidden" name="approved" value="false">
+          <input type="text" name="remark" placeholder="拒绝原因">
+          <button type="submit" class="btn btn-danger btn-sm">拒绝</button>
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

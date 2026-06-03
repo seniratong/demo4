@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class StudentServiceImpl implements StudentService {
@@ -19,8 +20,8 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public List<Student> findAll() {
-        return studentRepository.findAll();
+    public Student findByStudentNumber(String studentNumber) {
+        return studentRepository.findByStudentNumber(studentNumber);
     }
 
     @Override
@@ -30,7 +31,8 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student findById(Long id) {
-        return studentRepository.findById(id).orElse(null);
+        Optional<Student> optional = studentRepository.findById(id);
+        return optional.orElse(null);
     }
 
     @Override
@@ -44,8 +46,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public Student findByUsername(String username) {
-        // 登录用户名就是学生学号
-        return studentRepository.findByStudentNumber(username);
+    public List<Student> findAll() {
+        return studentRepository.findAll();
     }
 }

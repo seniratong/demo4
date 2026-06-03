@@ -2,58 +2,49 @@ package com.example.demo.controller;
 
 import com.example.demo.entity.Student;
 import com.example.demo.service.StudentService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/students")
 public class StudentController {
 
-    private final StudentService studentService;
-
-    public StudentController(StudentService studentService) {
-        this.studentService = studentService;
-    }
+    @Autowired
+    private StudentService studentService;
 
     // 学生列表页
     @GetMapping
-    public String list(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size,
-            Model model
-    ) {
-        Page<Student> studentPage = studentService.findAll(PageRequest.of(page - 1, size));
-        model.addAttribute("students", studentPage.getContent());
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", studentPage.getTotalPages());
+    public String list(Model model) {
+        List<Student> students = studentService.findAll();
+        model.addAttribute("students", students);
         return "students/list";
     }
 
     // 添加学生页面
     @GetMapping("/add")
-    public String add(Model model) {
+    public String addForm(Model model) {
         model.addAttribute("student", new Student());
         return "students/form";
     }
 
     // 编辑学生页面
     @GetMapping("/edit/{id}")
-    public String edit(@PathVariable Long id, Model model) {
+    public String editForm(@PathVariable Long id, Model model) {
         Student student = studentService.findById(id);
+        if (student == null) {
+            return "redirect:/students";  // 如果不存在则跳转列表
+        }
         model.addAttribute("student", student);
         return "students/form";
     }
 
-    // 保存学生
+    // 保存学生（新增或更新）
     @PostMapping("/save")
-    public String save(Student student) {
+    public String save(@ModelAttribute Student student) {
         studentService.save(student);
         return "redirect:/students";
     }
